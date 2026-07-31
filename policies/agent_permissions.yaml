@@ -1,0 +1,100 @@
+# Example agent permission policy.
+#
+# Consumed by src/governance/policy_engine.py. Defines, per AI agent role,
+# which actions are ALLOWED, DENIED, or REQUIRE_APPROVAL (human-in-the-loop
+# sign-off before execution). Rules are evaluated top-down within a role;
+# the first matching rule wins. If no rule matches, the engine falls back to
+# `default_decision`.
+#
+# Actions are free-form strings representing tool/action names an AI agent
+# might invoke (e.g. "read_file", "send_email", "execute_code",
+# "call_external_api").
+
+default_decision: DENY
+
+roles:
+  read_only_assistant:
+    description: >
+      An AI assistant scoped to answering questions from already-approved,
+      non-sensitive internal documentation. No side effects permitted.
+    rules:
+      - action: read_file
+        decision: ALLOW
+        reason: Read-only assistants may read approved internal documents.
+      - action: search_knowledge_base
+        decision: ALLOW
+        reason: Knowledge base search has no side effects and no data egress.
+      - action: send_email
+        decision: DENY
+        reason: Read-only assistants must never initiate outbound communication.
+      - action: execute_code
+        decision: DENY
+        reason: Read-only assistants have no code execution privileges.
+      - action: call_external_api
+        decision: DENY
+        reason: Read-only assistants must not call external services.
+
+  client_engagement_copilot:
+    description: >
+      An AI copilot supporting a client engagement team. Can read and draft,
+      but any external communication or data egress requires human sign-off.
+    rules:
+      - action: read_file
+        decision: ALLOW
+        reason: Engagement copilots may read files within the active engagement workspace.
+      - action: draft_document
+        decision: ALLOW
+        reason: Drafting is a low-risk, human-reviewed-by-default output.
+      - action: send_email
+        decision: REQUIRE_APPROVAL
+        reason: Outbound client communication requires human review before send.
+      - action: call_external_api
+        decision: REQUIRE_APPROVAL
+        reason: External API calls may transmit client data outside the trust boundary.
+      - action: execute_code
+        decision: REQUIRE_APPROVAL
+        reason: Code execution can have side effects and must be reviewed first.
+      - action: delete_file
+        decision: DENY
+        reason: Engagement copilots must not have destructive file permissions.
+
+  autonomous_ops_agent:
+    description: >
+      A higher-autonomy agent used for internal operations tasks. Broad
+      read/execute permissions but still gated on irreversible or
+      externally-visible actions.
+    rules:
+      - action: read_file
+        decision: ALLOW
+        reason: Operations agents require broad read access to operate.
+      - action: execute_code
+        decision: ALLOW
+        reason: Code execution is core to the operations agent's function within its sandbox.
+      - action: search_knowledge_base
+        decision: ALLOW
+        reason: Knowledge base search has no side effects.
+      - action: call_external_api
+        decision: REQUIRE_APPROVAL
+        reason: External API calls can affect systems outside the sandbox and require sign-off.
+      - action: send_email
+        decision: REQUIRE_APPROVAL
+        reason: Outbound communication is externally visible and requires human sign-off.
+      - action: delete_file
+        decision: REQUIRE_APPROVAL
+        reason: Destructive actions require explicit human approval regardless of role autonomy.
+      - action: modify_production_config
+        decision: DENY
+        reason: Production configuration changes are out of scope for this agent role.
+
+  unrestricted_test_agent:
+    description: >
+      A role reserved for isolated testing environments only. Included to
+      demonstrate that even broad grants still fall back to explicit deny
+      for actions with no matching rule.
+    rules:
+      - action: read_file
+        decision: ALLOW
+        reason: Test agents may read fixtures in the isolated test environment.
+      - action: execute_code
+        decision: ALLOW
+        reason: Test agents run in a sandboxed, non-production environment.

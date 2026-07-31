@@ -1,0 +1,33 @@
+MIT License
+
+Copyright (c) 2026 AI Governance Controls contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## Notice
+
+This repository is a reference / portfolio-grade implementation demonstrating
+production engineering patterns for AI governance, risk, and compliance work
+in advisory and professional-services settings. It can be used as a
+deployable starting point by advisory or consulting firms, but it is not a
+certified compliance product and has not undergone an independent security
+audit. Before handling real client data or production traffic, run it
+through your organization's standard security review, legal/compliance
+review against the specific frameworks that apply to you (SOC2, ISO 27001,
+or otherwise), and infrastructure hardening process.

@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run tests
+        run: pytest -v
+
+      - name: Generate compliance charts
+        run: python scripts/generate_charts.py
+
+      - name: Run end-to-end scenario
+        run: python examples/end_to_end_scenario.py
+
+      - name: Upload generated charts
+        uses: actions/upload-artifact@v4
+        with:
+          name: compliance-charts-py${{ matrix.python-version }}
+          path: docs/images/
+          if-no-files-found: error
